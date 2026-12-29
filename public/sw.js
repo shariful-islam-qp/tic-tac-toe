@@ -1,13 +1,16 @@
-// Serves the game from cache so it opens instantly and works offline, while
-// refreshing the cache in the background. Updates appear on the next launch.
+// Serves the game from cache so it opens instantly and works offline.
+//
+// Trunk replaces __BUILD__ with a checksum of the build (see Trunk.toml). A new
+// build is downloaded in full to its own cache, and takes over once the game has
+// been closed, so files from different builds are never mixed.
 
 const PREFIX = 'tictactoe-';
-const CACHE = `${PREFIX}v1`;
+const CACHE = `${PREFIX}__BUILD__`;
 const FILES = [
   './',
   'styles.css',
-  'app.js',
-  'game.js',
+  'tictactoe.js',
+  'tictactoe_bg.wasm',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -15,12 +18,9 @@ const FILES = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(FILES))
-      .then(() => self.skipWaiting()),
-  );
+  // Skip the HTTP cache, which may still hold files from an older build.
+  const requests = FILES.map((file) => new Request(file, { cache: 'reload' }));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)));
 });
 
 self.addEventListener('activate', (event) => {
@@ -49,17 +49,10 @@ self.addEventListener('fetch', (event) => {
 
   // Every page load is the same single page, whatever the query string.
   const key = request.mode === 'navigate' ? './' : request;
-
-  const refresh = fetch(request.url, { cache: 'no-cache' }).then(
-    async (response) => {
-      if (response.ok) {
-        const cache = await caches.open(CACHE);
-        await cache.put(key, response.clone());
-      }
-      return response;
-    },
+  event.respondWith(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.match(key))
+      .then((cached) => cached ?? fetch(request)),
   );
-
-  event.waitUntil(refresh.catch(() => {})); // being offline is expected
-  event.respondWith(caches.match(key).then((cached) => cached ?? refresh));
 });

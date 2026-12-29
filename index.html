@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Tic Tac Toe</title>
+    <meta name="description" content="Play Tic Tac Toe against a friend or the computer, even offline.">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Tic Tac Toe">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- Processed by Trunk -->
+    <link data-trunk rel="css" href="public/styles.css">
+    <link data-trunk rel="copy-dir" href="public/icons">
+    <link data-trunk rel="copy-file" href="public/manifest.webmanifest">
+    <link data-trunk rel="copy-file" href="public/sw.js">
+    <link data-trunk rel="rust" data-wasm-opt="z">
+
+    <script>
+      // The browser may offer installation before the WebAssembly has loaded,
+      // so catch the offer here. Called from src/browser.rs.
+      let installPrompt = null;
+
+      function setInstallPrompt(prompt) {
+        installPrompt = prompt;
+        window.dispatchEvent(new Event('installchange'));
+      }
+
+      function canInstall() {
+        return installPrompt !== null;
+      }
+
+      function showInstallPrompt() {
+        installPrompt?.prompt();
+        setInstallPrompt(null);
+      }
+
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        setInstallPrompt(event);
+      });
+      window.addEventListener('appinstalled', () => setInstallPrompt(null));
+    </script>
+  </head>
+  <body>
+    <noscript>This game needs JavaScript to run.</noscript>
+  </body>
+</html>

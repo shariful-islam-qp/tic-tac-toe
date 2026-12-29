@@ -1,0 +1,21 @@
+[build]
+# Relative URLs, so the game also works from a subfolder such as GitHub Pages.
+public_url = "./"
+# The service worker lists files by name, so names must stay stable.
+filehash = false
+
+[serve]
+port = 8081
+
+# Stamp the service worker with a checksum of the build. Any change then makes
+# browsers install the new version as a whole.
+[[hooks]]
+stage = "post_build"
+command = "sh"
+command_arguments = ["-c", '''
+set -e
+cd "$TRUNK_STAGING_DIR"
+build=$(find . -type f | LC_ALL=C sort | xargs cat | cksum | cut -d " " -f 1)
+sed "s/__BUILD__/$build/" sw.js > sw.js.tmp
+mv sw.js.tmp sw.js
+''']

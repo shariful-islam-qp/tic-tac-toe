@@ -1,4 +1,4 @@
-// Draws the app icons as PNGs without any dependencies. Run: npm run icons
+// Draws the app icons as PNGs without any dependencies. Run: node scripts/make-icons.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 

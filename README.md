@@ -26,3 +26,4 @@ otherwise phones won't enable offline support or full installation.
 - If you add a file the game needs offline, list it in `FILES` in `public/sw.js`
   and bump the cache version there.
 - `npm run icons` regenerates the icons from `scripts/make-icons.js`.
+# tic-tac-toe node version

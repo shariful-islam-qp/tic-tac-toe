@@ -1,0 +1,245 @@
+:root {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-high: #334155;
+  --text: #f1f5f9;
+  --muted: #a3b1c6;
+  --x: #fb7185;
+  --o: #2dd4bf;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overscroll-behavior: none;
+}
+
+main {
+  width: min(100%, 420px);
+  display: grid;
+  gap: 14px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+button,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:active {
+  background: var(--surface-high);
+}
+
+:focus-visible,
+.segmented input:focus-visible + span {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Mode and difficulty pickers */
+
+.segmented {
+  display: flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.segmented legend,
+.segmented input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.segmented label {
+  flex: 1;
+  cursor: pointer;
+}
+
+.segmented span {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.segmented input:checked + span {
+  background: var(--surface-high);
+  color: var(--text);
+}
+
+/* Scores and status */
+
+.scores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.scores dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.scores dd {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.scores .x dd,
+#status[data-player='X'] {
+  color: var(--x);
+}
+
+.scores .o dd,
+#status[data-player='O'] {
+  color: var(--o);
+}
+
+#status {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+/* Board */
+
+#board {
+  /* Shrinks on short screens; 380px is the space everything else needs. */
+  width: min(100%, max(200px, 100dvh - 380px));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.cell {
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 0;
+  border-radius: 16px;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.cell[aria-disabled='true'] {
+  cursor: default;
+}
+
+#board.over .cell:not(.win) {
+  opacity: 0.45;
+}
+
+.cell.win {
+  background: var(--surface-high);
+}
+
+.mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+
+.mark.x {
+  stroke: var(--x);
+}
+
+.mark.o {
+  stroke: var(--o);
+}
+
+.mark > * {
+  stroke-dasharray: 1;
+  animation: draw 0.25s ease-out backwards;
+}
+
+.mark > :nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+}
+
+@media (hover: hover) {
+  .cell[aria-disabled='false']:hover {
+    background: var(--surface-high);
+  }
+}
+
+/* Actions */
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.primary {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.primary:active {
+  background: var(--muted);
+}
+
+#ios-hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark > * {
+    animation: none;
+  }
+}
